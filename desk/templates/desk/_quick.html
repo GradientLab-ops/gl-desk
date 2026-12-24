@@ -1,0 +1,7 @@
+{% if results.leads %}<p>Leads</p>{% for lead in results.leads %}<a href="{{ lead.get_absolute_url }}"><span>{{ lead.organisation }}{% if lead.service %}, {{ lead.service }}{% endif %}</span><span>{{ lead.stage }}</span></a>{% endfor %}{% endif %}
+{% if results.organisations %}<p>Organisations</p>{% for o in results.organisations %}<a href="{{ o.get_absolute_url }}"><span>{{ o }}</span><span>{{ o.city }}</span></a>{% endfor %}{% endif %}
+{% if results.colleges %}<p>Colleges</p>{% for c in results.colleges %}<a href="{{ c.get_absolute_url }}"><span>{{ c }}</span><span>{{ c.priority }} {{ c.area }}</span></a>{% endfor %}{% endif %}
+{% if results.contacts %}<p>People</p>{% for c in results.contacts %}<a href="{{ c.organisation.get_absolute_url }}"><span>{{ c.name }}</span><span>{{ c.organisation }}</span></a>{% endfor %}{% endif %}
+{% if results.trainers %}<p>Trainers</p>{% for t in results.trainers %}<a href="{{ t.get_absolute_url }}"><span>{{ t }}, {{ t.skills|truncatechars:40 }}</span><span>{{ t.phone }}</span></a>{% endfor %}{% endif %}
+{% if results.events %}<p>Calendar</p>{% for e in results.events %}<a href="{{ e.get_absolute_url }}"><span>{{ e }}</span><span>{{ e.start|date:"j M" }}</span></a>{% endfor %}{% endif %}
+{% if found %}<a href="{% url 'search' %}?q={{ q|urlencode }}"><span>All results for “{{ q }}”</span></a>{% else %}<p>Nothing found for “{{ q }}”</p>{% endif %}

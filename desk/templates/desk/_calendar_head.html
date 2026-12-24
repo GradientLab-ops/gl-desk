@@ -1,0 +1,7 @@
+{% load desk %}<header class="page"><span class="badge k-client">{% icon "calendar" %}</span><div><h1>{{ title }}</h1></div>
+<div class="group">{% include "desk/_date_nav.html" %}</div></header>
+<form class="filters" data-auto><div class="segments"><a href="{% link_with view='' %}" {% if view == "week" %}aria-current="true"{% endif %}>Week</a><a href="{% link_with view='month' %}" {% if view == "month" %}aria-current="true"{% endif %}>Month</a>{% if user.sees_team %}<a href="{% link_with view='team' %}" {% if view == "team" %}aria-current="true"{% endif %}>Team</a>{% endif %}</div>
+<input type="hidden" name="view" value="{{ view }}">{% if request.GET.date %}<input type="hidden" name="date" value="{{ request.GET.date }}">{% endif %}
+{% if people|length > 1 and view != "team" %}<select name="user" aria-label="Person">{% for p in people %}<option value="{{ p.pk }}" {% if p == person %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>{% endif %}
+<select name="kind" aria-label="Type"><option value="">All types</option>{% for v, l in kinds %}<option value="{{ v }}" {% if v == kind %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="line" aria-label="Business line"><option value="">All business lines</option>{% for v, l in lines %}<option value="{{ v }}" {% if v == line %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><noscript><button>Show</button></noscript></form>

@@ -1,0 +1,1 @@
+<a class="item {{ i.kind }} {{ i.status }}" href="{{ i.url }}" data-key="{{ i.key }}" draggable="{{ i.drag|yesno:'true,false' }}" title="{{ i.label }}: {{ i.title }}"><small>{{ i.at|date:"H:i" }}<span class="kind"> {{ i.label }}{% if i.status == "tentative" %}, tentative{% elif i.status == "completed" %}, done{% endif %}</span></small><span class="name">{{ i.title }}</span></a>

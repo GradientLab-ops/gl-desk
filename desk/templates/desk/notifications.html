@@ -1,0 +1,6 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}Alerts · GL Desk{% endblock %}
+{% block content %}<header class="page"><span class="badge k-client">{% icon "bell" %}</span><h1>Alerts</h1>{% if unread %}<form method="post" action="{% url 'read_all' %}">{% csrf_token %}<button>{% icon "check" %} Mark all read</button></form>{% endif %}</header>
+<div class="filters"><div class="segments"><a href="?" {% if request.GET.show != "unread" %}aria-current="true"{% endif %}>All</a><a href="?show=unread" {% if request.GET.show == "unread" %}aria-current="true"{% endif %}>Unread</a></div></div>
+{% if page.object_list %}<section class="card"><ul class="rows">{% for n in page.object_list %}<li><form method="post" action="{% url 'open_notification' n.pk %}">{% csrf_token %}<button class="alert-row {% if not n.read %}unread{% endif %}"><span>{{ n.text|linebreaksbr }}</span><small class="muted">{{ n.created|date:"D j M, H:i" }}{% if not n.read %}, unread{% endif %}</small></button></form></li>{% endfor %}</ul></section>{% include "desk/_pages.html" %}
+{% else %}<div class="empty card">{% icon "bell" %}<h2>You are all caught up</h2><p class="muted">Reminders, invitations and changes appear here and arrive by email.</p></div>{% endif %}{% endblock %}

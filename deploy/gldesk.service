@@ -1,0 +1,16 @@
+# GL Desk as a service: starts on boot, restarts if it stops, and sends reminders while it runs.
+# Install: sudo cp deploy/gldesk.service /etc/systemd/system/ && sudo systemctl enable --now gldesk
+[Unit]
+Description=GL Desk
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/gl-desk
+ExecStart=/home/ubuntu/gl-desk/bin/python manage.py start --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

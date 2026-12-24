@@ -1,0 +1,96 @@
+{% load static desk %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10223d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1526" media="(prefers-color-scheme: dark)">
+<title>{% block title %}GL Desk{% endblock %}</title>
+<link rel="icon" href="{% static 'desk/favicon.png' %}?v=2" type="image/png">
+<link rel="apple-touch-icon" href="{% static 'desk/touch-180.png' %}?v=2">
+<link rel="manifest" href="{% static 'desk/app.webmanifest' %}">
+<link rel="stylesheet" href="{% static 'desk/style.css' %}">
+<script src="{% static 'desk/theme.js' %}"></script>
+<script src="{% static 'desk/app.js' %}" defer></script>
+</head>
+<body{% if not user.is_authenticated %} class="signed-out"{% endif %}>
+{% include "desk/_icons.html" %}
+{% if user.is_authenticated %}
+<a class="skip" href="#main">Skip to the page</a>
+<aside class="side" id="side">
+  <a class="brand" href="{% url 'day' %}"><img src="{% static 'desk/logo-dark.png' %}" alt="GradientLab Desk, go to My Day" width="840" height="171"></a>
+  <nav aria-label="Main">
+    <a class="n1" href="{% url 'day' %}" {% if section == "" %}aria-current="page"{% endif %}>{% icon "sun" %} My Day</a>
+    <a class="n2" href="{% url 'calendar' %}" {% if section == "calendar" %}aria-current="page"{% endif %}>{% icon "calendar" %} Calendar</a>
+    <a class="n4" href="{% url 'week_plan' %}" {% if section == "week-plan" %}aria-current="page"{% endif %}>{% icon "flag" %} Weekly plan</a>
+    <a class="n5" href="{% url 'scrums' %}" {% if section == "scrum" %}aria-current="page"{% endif %}>{% icon "mic" %} Scrum Call Updates</a>
+    <h2>Sales</h2>
+    <a class="n2" href="{% url 'leads' %}" {% if section == "leads" %}aria-current="page"{% endif %}>{% icon "leads" %} Leads</a>
+    <a class="n3" href="{% url 'organisations' %}" {% if section == "organisations" %}aria-current="page"{% endif %}>{% icon "building" %} Organisations</a>
+    {% if user.can_create %}<a class="n1" href="{% url 'colleges' %}" {% if section == "colleges" %}aria-current="page"{% endif %}>{% icon "college" %} Colleges</a>{% endif %}
+    <a class="n5" href="{% url 'targets' %}" {% if section == "targets" %}aria-current="page"{% endif %}>{% icon "target" %} Target lists</a>
+    <h2>Delivery</h2>
+    <a class="n6" href="{% url 'sessions' %}" {% if section == "sessions" %}aria-current="page"{% endif %}>{% icon "session" %} Sessions</a>
+    {% if user.can_create %}<a class="n5" href="{% url 'trainers' %}" {% if section == "trainers" %}aria-current="page"{% endif %}>{% icon "trainer" %} Trainers</a>{% endif %}
+    <a class="n1" href="{% url 'meetings' %}" {% if section == "meetings" %}aria-current="page"{% endif %}>{% icon "people" %} Meetings</a>
+    <h2>Insight</h2>
+    <a class="n7" href="{% url 'reports' %}" {% if section == "reports" %}aria-current="page"{% endif %}>{% icon "chart" %} Dashboards</a>
+    {% if user.sees_team %}<a class="n4" href="{% url 'team' %}" {% if section == "team" %}aria-current="page"{% endif %}>{% icon "list" %} Team plans</a>{% endif %}
+    {% if user.is_superuser %}<h2>Admin</h2>
+    <a class="n8" href="{% url 'users' %}" {% if section == "settings" %}aria-current="page"{% endif %}>{% icon "settings" %} Settings</a>{% endif %}
+  </nav>
+</aside>
+<div class="veil" data-close-side></div>
+<header class="top">
+  <button class="icon-button only-small" data-open-side aria-label="Open the menu" aria-controls="side">{% icon "menu" %}</button>
+  <form class="search" action="{% url 'search' %}" role="search" data-quick>{% icon "search" %}<input type="search" name="q" value="{% if section == 'search' %}{{ request.GET.q }}{% endif %}" placeholder="Search leads, people, events" aria-label="Search everything" minlength="2" autocomplete="off"><kbd aria-hidden="true">/</kbd><div class="quick" hidden></div></form>
+  <details class="menu">
+    <summary class="button gold">{% icon "plus" %}<span>New</span></summary>
+    <div>
+      {% if user.can_create %}<a class="k-client" href="{% url 'new_lead' %}">{% icon "leads" %} Lead</a>
+      <a class="k-client" href="{% url 'new_event' 'client' %}">{% icon "people" %} Client meeting</a>
+      <a class="k-director" href="{% url 'new_event' 'director' %}">{% icon "people" %} Director meeting</a>
+      <a class="k-session" href="{% url 'new_event' 'session' %}">{% icon "session" %} Training session</a>
+      <a class="k-client" href="{% url 'new_event' 'internal' %}">{% icon "people" %} Internal meeting</a>
+      <a class="k-deadline" href="{% url 'new_event' 'deadline' %}">{% icon "flag" %} Deadline</a>
+      <a class="k-session" href="{% url 'new_trainer' %}">{% icon "trainer" %} Trainer</a>{% endif %}
+      <a class="k-deadline" href="{% url 'new_event' 'task' %}">{% icon "task" %} Task</a>
+      <a class="k-leave" href="{% url 'new_event' 'leave' %}">{% icon "leave" %} Leave</a>
+    </div>
+  </details>
+  {% if ai_on or user.is_superuser %}<button class="button ai" data-ask aria-controls="ask">{% icon "ask" %}<span>Ask</span></button>{% endif %}
+  <a class="icon-button" href="{% url 'notifications' %}" aria-label="Alerts{% if unread %}, {{ unread }} unread{% endif %}">{% icon "bell" %}{% if unread %}<b class="count">{% if unread > 99 %}99+{% else %}{{ unread }}{% endif %}</b>{% endif %}</a>
+  <details class="menu">
+    <summary class="avatar t{{ user.tint }}" aria-label="Your account">{{ user.initials }}</summary>
+    <div>
+      <p><b>{{ user }}</b><br><span class="muted">{{ user.role_names|join:", " }}</span></p>
+      <a href="{% url 'profile' %}">{% icon "settings" %} My settings</a>
+      <a href="{% url 'security' %}">{% icon "check" %} Security</a>
+      <button class="link" data-theme-toggle>{% icon "theme" %} <span>Dark or light</span></button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">{% icon "leave" %} Sign out</button></form>
+    </div>
+  </details>
+</header>
+{% endif %}
+<main id="main">
+{% if reminders_stopped %}<p class="notice warn">{% icon "alert" %}<span><b>Reminders are not running.</b> No emails or timed alerts are going out. Start the app with <code>bin/python manage.py start</code>, which runs them too.</span></p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}<nav class="tabs-bottom" aria-label="Quick">
+  <a href="{% url 'day' %}" {% if section == "" %}aria-current="page"{% endif %}>{% icon "sun" %}My Day</a>
+  <a href="{% url 'calendar' %}" {% if section == "calendar" %}aria-current="page"{% endif %}>{% icon "calendar" %}Calendar</a>
+  <a href="{% url 'leads' %}" {% if section == "leads" %}aria-current="page"{% endif %}>{% icon "leads" %}Leads</a>
+  <a href="{% url 'sessions' %}" {% if section == "sessions" %}aria-current="page"{% endif %}>{% icon "session" %}Sessions</a>
+</nav>{% endif %}
+{% if user.is_authenticated and ai_on or user.is_superuser %}<aside class="ask" id="ask" aria-label="Ask GL Desk" data-url="{% url 'ask' %}" data-csrf="{{ csrf_token }}" data-key="ask-{{ user.pk }}" hidden>
+  <header>{% icon "ask" %}<h2>Ask GL Desk</h2><button class="small" data-ask-clear>Clear</button><button class="icon-button" data-ask-close aria-label="Close">{% icon "close" %}</button></header>
+  {% if ai_on %}<div class="talk" aria-live="polite"><p class="muted">Ask about your leads, meetings, sessions, plans and numbers in your own words. Answers use live data and only what you may see.</p></div>
+  <div class="starters">{% block ask %}<button class="small">What needs my attention today?</button><button class="small">What is booked this week?</button>{% if user.can_create %}<button class="small">Which leads went quiet?</button>{% endif %}{% if user.sees_team %}<button class="small">How is the team doing this month?</button>{% endif %}{% endblock %}</div>
+  <form><label class="hidden-label" for="ask-text">Your question</label><textarea id="ask-text" name="question" rows="2" maxlength="2000" placeholder="Which proposals are overdue?" required></textarea><button class="primary">Ask</button></form>
+  <small class="muted">AI can be wrong. Check what matters. Questions and the records they need are sent to OpenRouter.</small>
+  {% else %}<div class="talk"><p>The assistant answers questions about leads, meetings, plans and numbers in plain language. It needs your OpenRouter key.</p><ol><li>Open the <code>.env</code> file in the GL Desk folder.</li><li>Paste the key after <code>OPENROUTER_API_KEY=</code> and save.</li><li>Stop GL Desk and start it again.</li></ol><p class="muted">Until then only you, as Super Admin, see this panel.</p></div>{% endif %}
+</aside>{% endif %}
+<div class="toasts" role="status" aria-live="polite">{% for message in messages %}<p class="toast {{ message.tags }}"><span>{{ message }}</span><button class="icon-button" data-dismiss aria-label="Dismiss">{% icon "close" %}</button></p>{% endfor %}</div>
+<dialog id="confirm"><p></p><form method="dialog" class="actions"><button value="yes" class="danger">Yes, go ahead</button><button value="no" autofocus>Keep it</button></form></dialog>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{% extends "registration/base.html" %}
+{% block title %}Sign in · GL Desk{% endblock %}
+{% block gate %}<h1>Sign in to GL Desk</h1><p class="muted">Use your company email.</p><form method="post" novalidate>{% csrf_token %}{% include "desk/_fields.html" %}<input type="hidden" name="next" value="{{ next }}"><button class="primary full">Sign in</button></form><p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>{% endblock %}

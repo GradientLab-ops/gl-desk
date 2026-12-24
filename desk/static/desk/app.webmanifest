@@ -1,0 +1,1 @@
+{"name": "GL Desk", "short_name": "GL Desk", "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "app-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}

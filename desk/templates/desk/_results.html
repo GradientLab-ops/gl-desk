@@ -1,0 +1,1 @@
+{% for label, done, goal in results %}<div class="goal"><span>{{ label }}</span><b>{{ done }}{% if goal %} of {{ goal }}{% endif %}</b>{% if goal %}<progress max="{{ goal }}" value="{% if done > goal %}{{ goal }}{% else %}{{ done }}{% endif %}" aria-label="{{ label }}"></progress>{% endif %}</div>{% endfor %}

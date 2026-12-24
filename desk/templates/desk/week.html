@@ -1,0 +1,6 @@
+{% extends "desk/base.html" %}
+{% block title %}Calendar · GL Desk{% endblock %}
+{% block content %}{% include "desk/_calendar_head.html" %}
+<div class="week" data-drop="date" data-url="{% url 'move' %}" data-csrf="{{ csrf_token }}">{% for d in columns %}<section class="daycol {% if d.date == now_date %}today{% endif %}" data-value="{{ d.date|date:'Y-m-d' }}"><h2>{{ d.date|date:"D" }} <b>{{ d.date|date:"j" }}</b></h2>{% for i in d.items %}{% include "desk/_item.html" %}{% empty %}<p class="muted only-small">Free</p>{% endfor %}</section>{% endfor %}</div>
+<p class="muted">Drag a card to another day to reschedule it. On a phone, open the card and choose Edit.</p>
+{% endblock %}

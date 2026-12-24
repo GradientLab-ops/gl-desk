@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate for this name by itself.
+# Install: sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+desk.gradientlab.in {
+	encode
+	reverse_proxy 127.0.0.1:8000
+}

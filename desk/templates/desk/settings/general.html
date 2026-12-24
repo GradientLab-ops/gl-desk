@@ -1,0 +1,2 @@
+{% extends "desk/settings/base.html" %}{% load desk %}
+{% block settings %}<header class="page"><span class="badge k-director">{% icon "chart" %}</span><div><h1>Scoring and rates</h1><p class="muted">Points decide the order of “What to target next”. Rates turn other currencies into rupees on the dashboards.</p></div></header><form method="post" class="card" novalidate>{% csrf_token %}{% include "desk/_fields.html" %}<div class="actions"><button class="primary">Save</button></div></form>{% endblock %}

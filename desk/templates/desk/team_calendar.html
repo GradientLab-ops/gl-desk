@@ -1,0 +1,6 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}Team calendar · GL Desk{% endblock %}
+{% block content %}{% include "desk/_calendar_head.html" %}
+<div class="card scroll flush"><table class="team"><thead><tr><th>Person</th>{% for d in days %}<th class="{% if d == now_date %}today{% endif %}">{{ d|date:"D j" }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr><th scope="row"><a href="?view=week&user={{ r.person.pk }}&date={{ days.0|date:'Y-m-d' }}">{% avatar r.person %}</a></th>{% for d in r.days %}<td class="{% if d.leave %}on-leave{% endif %}">{% if d.leave %}<span class="pill">On leave</span>{% elif d.hours %}<b>{{ d.hours|floatformat }} h booked</b>{% else %}<span class="muted">Free</span>{% endif %}{% for i in d.items|slice:":4" %}{% if i.kind != "leave" %}<a class="mini {{ i.kind }}" href="{{ i.url }}" title="{{ i.label }}: {{ i.title }}">{{ i.at|date:"H:i" }} {{ i.title|truncatechars:22 }}</a>{% endif %}{% endfor %}{% if d.items|length > 4 %}<span class="muted">and {{ d.items|length|add:"-4" }} more</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="muted">Hours count meetings and sessions. Follow-ups, tasks and deadlines are listed but do not take up time.</p>
+{% endblock %}

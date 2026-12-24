@@ -1,0 +1,5 @@
+{% if form.non_field_errors %}<div class="notice bad-notice" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% if form.sections %}{% for s in form.sections %}{% if s.folds %}<details class="section" {% if s.open %}open{% endif %}><summary>{{ s.heading }}</summary>{% else %}<section class="section">{% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}{% endif %}
+<div class="fields">{% for field in s.fields %}{% include "desk/_field.html" %}{% endfor %}</div>{% if s.folds %}</details>{% else %}</section>{% endif %}{% endfor %}
+{% else %}<div class="fields">{% for field in form.visible_fields %}{% include "desk/_field.html" %}{% endfor %}</div>{% endif %}

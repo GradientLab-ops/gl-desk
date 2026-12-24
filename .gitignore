@@ -1,0 +1,15 @@
+# the virtualenv lives in the project root
+/bin/
+/lib/
+/share/
+/pyvenv.cfg
+/.idea/
+__pycache__/
+.DS_Store
+# local data and secrets
+/*.sqlite3*
+/media/
+/*backups/
+/logs/
+/.env
+/.secret_key

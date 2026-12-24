@@ -1,0 +1,11 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}Weekly plan · GL Desk{% endblock %}
+{% block content %}
+<header class="page"><span class="badge k-warm">{% icon "flag" %}</span><div><h1>{% if person == user %}Weekly plan{% else %}{{ person }}'s week{% endif %}</h1><p class="muted">{{ monday|date:"j F" }} to {{ sunday|date:"j F Y" }}</p></div>
+<div class="group">{% if people|length > 1 %}<form data-auto class="group"><input type="hidden" name="date" value="{{ monday|date:'Y-m-d' }}"><select name="user" aria-label="Person">{% for p in people %}<option value="{{ p.pk }}" {% if p == person %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>{% endif %}
+{% include "desk/_date_nav.html" %}</div></header>
+<div class="split"><section class="card k-client"><h2>{% icon "chart" %} Planned against actual</h2>{% include "desk/_results.html" %}<p class="muted">Actual numbers count the activities logged on leads this week.</p></section>
+<section class="card k-warm">{% if form %}<h2>{% icon "flag" %} Targets for the week</h2><form method="post">{% csrf_token %}{% include "desk/_fields.html" %}<div class="actions"><button class="primary">Save my week</button></div></form>
+{% elif plan %}<h2>{% icon "leads" %} Priority leads</h2><ul class="rows">{% for lead in plan.leads.all %}<li><a class="row" href="{{ lead.get_absolute_url }}">{% mark lead.organisation %}<span class="main"><b>{{ lead.organisation }}</b><span>{{ lead.next_action }}</span></span><span class="meta"><span class="pill {{ lead.stage.tone }}">{{ lead.stage }}</span></span></a></li>{% empty %}<li class="muted">None chosen.</li>{% endfor %}</ul>{% if plan.review %}<h2>Review</h2><p>{{ plan.review|linebreaksbr }}</p>{% endif %}
+{% else %}<h2>{% icon "flag" %} Plan</h2><p class="muted">No targets were set for this week.</p>{% endif %}</section></div>
+{% endblock %}

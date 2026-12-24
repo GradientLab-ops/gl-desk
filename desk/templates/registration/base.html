@@ -1,0 +1,2 @@
+{% extends "desk/base.html" %}{% load static %}
+{% block content %}{% if not user.is_authenticated %}<div class="door">{% endif %}<section class="card gate">{% if not user.is_authenticated %}<img class="logo on-light" src="{% static 'desk/logo-light.png' %}" alt="GradientLab Desk" width="840" height="171"><img class="logo on-dark" src="{% static 'desk/logo-dark.png' %}" alt="" width="840" height="171">{% endif %}{% block gate %}{% endblock %}</section>{% if not user.is_authenticated %}<div class="art"></div></div>{% endif %}{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "desk/base.html" %}
+{% block title %}Calendar · GL Desk{% endblock %}
+{% block content %}{% include "desk/_calendar_head.html" %}
+<div class="scroll"><div class="month" data-drop="date" data-url="{% url 'move' %}" data-csrf="{{ csrf_token }}">
+<b>Mon</b><b>Tue</b><b>Wed</b><b>Thu</b><b>Fri</b><b>Sat</b><b>Sun</b>
+{% for week in weeks %}{% for d in week %}<section class="cell {% if d.outside %}outside{% endif %} {% if d.date == now_date %}today{% endif %}" data-value="{{ d.date|date:'Y-m-d' }}"><h2><a href="?view=week&user={{ person.pk }}&date={{ d.date|date:'Y-m-d' }}" aria-label="Week of {{ d.date|date:'j F' }}">{{ d.date|date:"j" }}</a></h2>{% for i in d.items|slice:":3" %}{% include "desk/_item.html" %}{% endfor %}{% if d.items|length > 3 %}<a class="more" href="?view=week&user={{ person.pk }}&date={{ d.date|date:'Y-m-d' }}">and {{ d.items|length|add:"-3" }} more</a>{% endif %}</section>{% endfor %}{% endfor %}</div></div>
+{% endblock %}

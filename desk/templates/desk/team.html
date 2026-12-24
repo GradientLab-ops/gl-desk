@@ -1,0 +1,9 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}Team plans · GL Desk{% endblock %}
+{% block content %}
+<header class="page"><span class="badge k-warm">{% icon "list" %}</span><div><h1>Team plans</h1><p class="muted">{{ shown|date:"l, j F Y" }}</p></div><div class="group">{% include "desk/_date_nav.html" %}</div></header>
+<div class="card scroll flush k-warm"><table><thead><tr><th>Person</th><th>Plan for the day</th><th>Evening update</th><th>Calls this week</th><th>Meetings</th><th>Proposals</th><th>Overdue</th><th>Quiet</th></tr></thead><tbody>{% for r in rows %}<tr><th scope="row"><a href="{% url 'day' %}?user={{ r.person.pk }}&date={{ shown|date:'Y-m-d' }}">{% avatar r.person %}</a></th>
+<td>{% if r.plan %}<span class="pill confirmed">{{ r.plan.done }} of {{ r.plan.total }} done</span>{% else %}<span class="muted">No plan</span>{% endif %}</td><td>{{ r.plan.evening_update|default:""|truncatechars:70 }}</td>
+{% for label, done, goal in r.results %}<td><a class="plain" href="{% url 'week_plan' %}?user={{ r.person.pk }}&date={{ monday|date:'Y-m-d' }}">{{ done }}{% if goal %} of {{ goal }}{% endif %}</a></td>{% endfor %}
+<td>{% if r.overdue %}<a class="bad" href="{% url 'leads' %}?owner={{ r.person.pk }}&show=overdue">{{ r.overdue }}</a>{% else %}0{% endif %}</td><td>{% if r.stale %}<a href="{% url 'leads' %}?owner={{ r.person.pk }}&show=stale">{{ r.stale }}</a>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

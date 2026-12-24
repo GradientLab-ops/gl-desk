@@ -1,0 +1,7 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}Pipeline · GL Desk{% endblock %}
+{% block content %}{% include "desk/_lead_filters.html" %}
+<div class="board" data-drop="stage" data-csrf="{{ csrf_token }}">{% for stage, items, total in board %}<section data-value="{{ stage.pk }}" class="{{ stage.tone }}"><h2>{{ stage }} <span class="n">{{ items|length }}</span></h2>{% if user.sees_own_value %}<p class="sum">{{ total }}</p>{% endif %}
+{% for lead in items %}<a class="item" href="{{ lead.get_absolute_url }}" data-url="{% url 'set_stage' lead.pk %}" draggable="{% if lead.pk in editable %}true{% else %}false{% endif %}"><b>{{ lead.organisation }}</b><small>{{ lead.service }}</small><small class="line">{% if lead.shown_value %}<span>{{ lead.shown_value }}</span>{% endif %}{% if lead.next_due %}<span class="{% if lead.is_overdue %}bad{% endif %}">{% if lead.is_overdue %}Overdue, {% endif %}{{ lead.next_due|date:"j M" }}</span>{% endif %}<span class="avatar small t{{ lead.owner.tint }}" title="{{ lead.owner }}">{{ lead.owner.initials }}</span></small></a>{% endfor %}</section>{% endfor %}</div>
+<p class="muted">Drag a card to move it to another stage. Won, Lost and On hold open the lead, because they need a few details.</p>
+{% endblock %}

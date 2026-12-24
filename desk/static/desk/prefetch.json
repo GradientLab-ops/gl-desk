@@ -1,0 +1,28 @@
+{
+ "prefetch": [
+  {
+   "source": "document",
+   "eagerness": "moderate",
+   "where": {
+    "and": [
+     {
+      "href_matches": "/*"
+     },
+     {
+      "not": {
+       "href_matches": [
+        "/attachments/*",
+        "/calendar/*.ics",
+        "/events/*.ics",
+        "/leads/export/*",
+        "/leads/import/template/*",
+        "/reports/\\?*export=*",
+        "/static/*"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

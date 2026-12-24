@@ -1,0 +1,10 @@
+{% extends "desk/base.html" %}{% load desk %}
+{% block title %}{{ title }} · GL Desk{% endblock %}
+{% block content %}
+<div class="narrow-page"><header class="page"><span class="badge">{% icon "file" %}</span><h1>{{ title }}</h1></header>
+{% if import_link %}<p class="muted">Have a whole list? <a href="{% url 'import' %}">Import it from Excel or CSV</a>.</p>{% endif %}
+{% if note %}<p class="notice">{{ note }}</p>{% endif %}
+<form method="post" class="card" novalidate>{% csrf_token %}{% include "desk/_fields.html" %}
+<div class="actions sticky"><button class="primary">{{ button|default:"Save" }}</button><a class="button" href="{{ back }}">Cancel</a></div></form>
+{% if remove %}<form method="post" action="{{ remove }}" data-confirm="{{ remove_text }}">{% csrf_token %}<button class="danger">{% icon "bin" %} Remove</button></form>{% endif %}</div>
+{% endblock %}
