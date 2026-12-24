@@ -13,3 +13,4 @@ __pycache__/
 /logs/
 /.env
 /.secret_key
+/.write-test

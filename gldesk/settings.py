@@ -21,10 +21,10 @@ if not ssl.get_default_verify_paths().cafile and Path("/etc/ssl/cert.pem").exist
     os.environ.setdefault("SSL_CERT_FILE", "/etc/ssl/cert.pem")
 
 # Vercel sets VERCEL=1. Its disk is read-only apart from /tmp, which is wiped, so nothing may be saved next to the code.
-LOG_FILE = BASE_DIR / "logs" / "gldesk.log"
-try:  # actually opening the file is the only test Vercel's disk cannot fool
-    LOG_FILE.parent.mkdir(exist_ok=True)
-    LOG_FILE.open("a").close()
+LOG_FILE = BASE_DIR / "logs" / "gldesk.log"  # written only by `manage.py start`, never on Vercel
+try:  # actually writing is the only test Vercel's disk cannot fool
+    (BASE_DIR / ".write-test").touch()
+    (BASE_DIR / ".write-test").unlink()
     _writable = True
 except OSError:
     _writable = False
@@ -153,17 +153,12 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {
-        # logging opens every listed handler, used or not, so the log file is left out entirely on Vercel
-        **({} if ON_VERCEL else {"file": {
-            "class": "logging.handlers.RotatingFileHandler", "filename": LOG_FILE,
-            "maxBytes": 2_000_000, "backupCount": 5, "formatter": "plain", "level": "WARNING",
-        }}),
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
     },
     "loggers": {"django.request": {"level": "ERROR"}},  # a 403 or 404 is an answer, not a fault
     # tests provoke errors on purpose; they must not land in the log people read for real faults
-    # Vercel keeps what goes to the console under the project's Logs tab.
-    "root": {"handlers": ["console"] if ON_VERCEL or sys.argv[1:2] == ["test"] else ["file", "console"], "level": "WARNING"},
+    # Console only, which Vercel shows under Logs; `manage.py start` adds the log file on a computer.
+    "root": {"handlers": ["console"], "level": "WARNING"},
 }
 
 OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", "")

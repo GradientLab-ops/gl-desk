@@ -1,4 +1,6 @@
+import logging
 import sys
+from logging.handlers import RotatingFileHandler
 import threading
 
 from django.core.management import call_command
@@ -21,6 +23,11 @@ class Command(BaseCommand):
         parser.add_argument("--port", type=int, default=8000)
 
     def handle(self, port, **options):
+        settings.LOG_FILE.parent.mkdir(exist_ok=True)
+        log_file = RotatingFileHandler(settings.LOG_FILE, maxBytes=2_000_000, backupCount=5)
+        log_file.setLevel(logging.WARNING)
+        log_file.setFormatter(logging.Formatter("{asctime} {levelname} {name}: {message}", style="{"))
+        logging.getLogger().addHandler(log_file)
         executor = MigrationExecutor(connection)
         if executor.migration_plan(executor.loader.graph.leaf_nodes()):
             if executor.loader.applied_migrations:
