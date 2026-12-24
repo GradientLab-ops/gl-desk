@@ -148,10 +148,11 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {
-        "file": {
+        # logging opens every listed handler, used or not, so the log file is left out entirely on Vercel
+        **({} if ON_VERCEL else {"file": {
             "class": "logging.handlers.RotatingFileHandler", "filename": BASE_DIR / "logs" / "gldesk.log",
             "maxBytes": 2_000_000, "backupCount": 5, "formatter": "plain", "level": "WARNING",
-        },
+        }}),
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
     },
     "loggers": {"django.request": {"level": "ERROR"}},  # a 403 or 404 is an answer, not a fault
