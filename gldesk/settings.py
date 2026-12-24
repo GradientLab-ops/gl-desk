@@ -21,7 +21,8 @@ if not ssl.get_default_verify_paths().cafile and Path("/etc/ssl/cert.pem").exist
     os.environ.setdefault("SSL_CERT_FILE", "/etc/ssl/cert.pem")
 
 # Vercel sets VERCEL=1. Its disk is read-only apart from /tmp, which is wiped, so nothing may be saved next to the code.
-ON_VERCEL = bool(env("VERCEL"))
+# The read-only check also covers a deployment where Vercel does not pass VERCEL to the app.
+ON_VERCEL = bool(env("VERCEL")) or not os.access(BASE_DIR, os.W_OK)
 if ON_VERCEL and not env("SECRET_KEY"):
     raise RuntimeError("Set SECRET_KEY in Vercel > Settings > Environment Variables.")
 
