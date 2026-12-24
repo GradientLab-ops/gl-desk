@@ -20,6 +20,11 @@ env = os.environ.get
 if not ssl.get_default_verify_paths().cafile and Path("/etc/ssl/cert.pem").exists():
     os.environ.setdefault("SSL_CERT_FILE", "/etc/ssl/cert.pem")
 
+# Vercel sets VERCEL=1. Its disk is read-only apart from /tmp, which is wiped, so nothing may be saved next to the code.
+ON_VERCEL = bool(env("VERCEL"))
+if ON_VERCEL and not env("SECRET_KEY"):
+    raise RuntimeError("Set SECRET_KEY in Vercel > Settings > Environment Variables.")
+
 _key_file = BASE_DIR / ".secret_key"
 if not env("SECRET_KEY") and not _key_file.exists():
     _key_file.touch(mode=0o600)
@@ -130,12 +135,14 @@ WHITENOISE_USE_FINDERS = True  # serves CSS and scripts straight from the code, 
 WHITENOISE_AUTOREFRESH = True  # otherwise a file that changes while the app runs is sent cut off
 WHITENOISE_MIMETYPES = {"prefetch.json": "application/speculationrules+json"}
 MEDIA_ROOT = BASE_DIR / "media"  # only served through the permission-checked view
-BACKUP_DIR = Path(env("BACKUP_DIR") or BASE_DIR / "backups")
+BACKUP_DIR = Path(env("BACKUP_DIR") or ("/tmp/backups" if ON_VERCEL else BASE_DIR / "backups"))
+CRON_SECRET = env("CRON_SECRET", "")  # lets an outside timer run the reminders on Vercel, which has no always-on process
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"  # the app is one process, so its memory can hold them
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
 
-(BASE_DIR / "logs").mkdir(exist_ok=True)
+if not ON_VERCEL:
+    (BASE_DIR / "logs").mkdir(exist_ok=True)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -149,7 +156,8 @@ LOGGING = {
     },
     "loggers": {"django.request": {"level": "ERROR"}},  # a 403 or 404 is an answer, not a fault
     # tests provoke errors on purpose; they must not land in the log people read for real faults
-    "root": {"handlers": ["console"] if sys.argv[1:2] == ["test"] else ["file", "console"], "level": "WARNING"},
+    # Vercel keeps what goes to the console under the project's Logs tab.
+    "root": {"handlers": ["console"] if ON_VERCEL or sys.argv[1:2] == ["test"] else ["file", "console"], "level": "WARNING"},
 }
 
 OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", "")

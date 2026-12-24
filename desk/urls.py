@@ -11,6 +11,7 @@ urlpatterns = [
     path("week-plan/", planning.week_plan, name="week_plan"),
     path("team/", planning.team, name="team"),
     path("ask/", ask.ask, name="ask"),
+    path("cron/reminders/", settings.cron_reminders, name="cron_reminders"),
     path("search/", leads.search, name="search"),
     path("leads/", leads.leads, name="leads"),
     path("leads/new/", leads.new_lead, name="new_lead"),

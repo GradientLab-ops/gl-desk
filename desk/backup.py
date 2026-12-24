@@ -60,6 +60,8 @@ def make_backup(name=None):
 
 
 def daily_backup():
+    if settings.ON_VERCEL:  # a copy in Vercel's wiped /tmp is no copy; Supabase keeps the daily backups there
+        return
     today = timezone.localdate().isoformat()
     if not any(today in b.name for b in backups()):
         make_backup(today)

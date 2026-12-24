@@ -1150,3 +1150,13 @@ class StageColourTests(TestCase):
     def test_colour_follows_place_while_open_and_outcome_after(self):
         self.assertEqual([Stage(order=n).tone for n in (0, 1, 5, 40)], ["g1", "g1", "g5", "g8"])
         self.assertEqual(Stage(order=9, kind="lost").tone, "lost")
+
+
+class CronTests(TestCase):
+    def test_reminders_need_the_secret(self):
+        with self.settings(CRON_SECRET="s3cret"):
+            self.assertEqual(self.client.get("/cron/reminders/").status_code, 404)
+            self.assertEqual(self.client.get("/cron/reminders/", HTTP_AUTHORIZATION="Bearer wrong").status_code, 404)
+            self.assertEqual(self.client.get("/cron/reminders/", HTTP_AUTHORIZATION="Bearer s3cret").status_code, 200)
+        with self.settings(CRON_SECRET=""):
+            self.assertEqual(self.client.get("/cron/reminders/", HTTP_AUTHORIZATION="Bearer ").status_code, 404)

@@ -1,6 +1,7 @@
 from zoneinfo import available_timezones
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import Group
 from django.core.cache import cache
@@ -286,6 +287,8 @@ class ActivityForm(Laid, forms.ModelForm):
 
     def clean_attachment(self):
         file = self.cleaned_data["attachment"]
+        if file and settings.ON_VERCEL:
+            raise ValidationError("Files cannot be attached on the online version yet. Add the notes and keep the file in Drive.")
         if file and file.size > 10 * 1024 * 1024:
             raise ValidationError("Attachments can be up to 10 MB.")
         return file

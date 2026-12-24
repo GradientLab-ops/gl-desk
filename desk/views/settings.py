@@ -9,7 +9,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.contrib.auth.decorators import login_not_required
+from django.http import HttpResponse
 from django.views.decorators.http import require_POST
+from hmac import compare_digest
 
 from .. import backup, services
 from ..forms import ConfigForm, StageForm, UserForm
@@ -220,3 +223,14 @@ def system(request):
         "queued": Notification.objects.filter(email_status="queued").count(), "failed": Notification.objects.filter(email_status="failed").count(),
         "without_code": User.objects.filter(is_active=True, totp_on=False).filter(Q(is_superuser=True) | Q(groups__name="Director")).distinct(),
     })
+
+
+@login_not_required
+def cron_reminders(request):
+    """On Vercel nothing runs between visits, so a timer calls this every minute with the CRON_SECRET."""
+    sent = request.headers.get("Authorization", "")
+    if not settings.CRON_SECRET or not compare_digest(sent, f"Bearer {settings.CRON_SECRET}"):
+        return HttpResponse(status=404)
+    from ..reminders import run_once
+    run_once()
+    return HttpResponse("done")
