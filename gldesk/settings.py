@@ -21,8 +21,14 @@ if not ssl.get_default_verify_paths().cafile and Path("/etc/ssl/cert.pem").exist
     os.environ.setdefault("SSL_CERT_FILE", "/etc/ssl/cert.pem")
 
 # Vercel sets VERCEL=1. Its disk is read-only apart from /tmp, which is wiped, so nothing may be saved next to the code.
-# The read-only check also covers a deployment where Vercel does not pass VERCEL to the app.
-ON_VERCEL = bool(env("VERCEL")) or not os.access(BASE_DIR, os.W_OK)
+LOG_FILE = BASE_DIR / "logs" / "gldesk.log"
+try:  # actually opening the file is the only test Vercel's disk cannot fool
+    LOG_FILE.parent.mkdir(exist_ok=True)
+    LOG_FILE.open("a").close()
+    _writable = True
+except OSError:
+    _writable = False
+ON_VERCEL = bool(env("VERCEL")) or not _writable
 if ON_VERCEL and not env("SECRET_KEY"):
     raise RuntimeError("Set SECRET_KEY in Vercel > Settings > Environment Variables.")
 
@@ -142,8 +148,6 @@ SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"  # the app is one 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
 
-if not ON_VERCEL:
-    (BASE_DIR / "logs").mkdir(exist_ok=True)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -151,7 +155,7 @@ LOGGING = {
     "handlers": {
         # logging opens every listed handler, used or not, so the log file is left out entirely on Vercel
         **({} if ON_VERCEL else {"file": {
-            "class": "logging.handlers.RotatingFileHandler", "filename": BASE_DIR / "logs" / "gldesk.log",
+            "class": "logging.handlers.RotatingFileHandler", "filename": LOG_FILE,
             "maxBytes": 2_000_000, "backupCount": 5, "formatter": "plain", "level": "WARNING",
         }}),
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
